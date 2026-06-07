@@ -26,3 +26,9 @@ jobs:
       - run: nim r tests/tests.nim
       - run: nim cpp -r tests/tests.nim
       - run: nim r tests/imagetestsuite.nim
+      # Portable-C path (no SIMD) — guards the scalar code paths used on
+      # portable targets such as 32-bit ARM / ARMv6k (devkitARM, e.g. 3DS).
+      # Standalone on purpose: it must NOT be added to tests/tests.nim, which
+      # builds SIMD-on, so a per-file -d:pixieNoSimd cannot apply there.
+      - run: nim r -d:pixieNoSimd tests/test_portable_raster.nim
+      - run: nim cpp -r -d:pixieNoSimd tests/test_portable_raster.nim

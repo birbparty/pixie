@@ -61,6 +61,30 @@ TTF           | ✅
 OTF           | ✅
 SVG           | ✅
 
+### Decoder-free and portable (e.g. ARMv6k / 3DS) builds
+
+`import pixie` pulls in the file-format decoders/encoders (PNG, JPEG, BMP, GIF,
+QOI, PPM, SVG) and zippy. On size-constrained or newlib-hosted targets that only
+do CPU pixel math and never call `readImage`/`writeFile`, you can import a
+narrower, **decoder-free** surface instead:
+
+* `import pixie/images` — the core `Image` API (indexing, `getRgbaSmooth`,
+  `draw`/blitting, `fill`) with chroma re-exported, so `rgbx`/`ColorRGBX` are
+  available without a separate `import chroma`. No file-format decoders are
+  compiled in.
+* `import pixie/raster` — a convenience umbrella that re-exports `images`,
+  `paints`, and `paths` (plus chroma/vmath/bumpy). Decoder-free **and** font-free
+  (it deliberately omits `contexts`/`fonts`, which pull the font parsers). Use
+  `import pixie` or `import pixie/fonts` if you need text.
+
+Both leave `import pixie` and its full API unchanged for existing users.
+
+Pixie also runs on portable-C targets without SIMD — 32-bit ARM / ARMv6k
+(devkitARM `arm-none-eabi`, e.g. the Nintendo 3DS) and other newlib homebrew
+targets (PSP, Vita) — via its scalar code paths. Build with `-d:pixieNoSimd` to
+force the portable path (it is also the path those architectures take
+automatically, since they fall through the amd64/arm64 SIMD guards).
+
 ### Joins and caps
 
 Supported Caps:

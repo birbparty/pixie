@@ -1,6 +1,11 @@
 import blends, bumpy, chroma, common, internal, simd, vmath
 
 export Image, copy, dataIndex, newImage
+# Re-export chroma so `import pixie/images` is a self-contained, decoder-free
+# raster surface: callers get `rgbx`, `ColorRGBX`, etc. without a separate
+# `import chroma`. `pixie` already re-exports chroma, so `import pixie` is
+# unaffected (re-export is idempotent).
+export chroma
 
 const h = 0.5.float32
 
